@@ -6,107 +6,146 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0d10">
-<title>Lirik Panggung</title>
+<title>Soundmate Lyrics</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Soundmate">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0d10;--panel:#15181d;--line:#262a31;--ink:#f4f1ea;--dim:#6b707a;--acc:#ff4d6d;--ok:#3ddc97}
-body.light{--bg:#f6f4ef;--panel:#fff;--line:#dedad2;--ink:#14161a;--dim:#8a8f98}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button,input,textarea,select{font:inherit;color:inherit}
-button{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
-textarea{min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
-header{display:flex;gap:8px;align-items:center;padding:12px max(4vw,12px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-header h1{font-size:20px;font-stretch:115%;font-weight:800;margin:0;margin-right:auto;letter-spacing:-.01em}
-header h1 span{color:var(--acc)}
-nav{display:flex;gap:6px}
-nav button.on{border-color:var(--acc);color:var(--acc)}
-main{padding:16px max(4vw,12px) 80px;max-width:900px;margin:0 auto}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>input{flex:1 1 200px}
-.list{margin-top:14px;display:grid;gap:8px}
-.item{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.item .t{flex:1}
-.item b{display:block;font-size:17px}
-.item small{color:var(--dim)}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.tag.s{color:var(--ok);border-color:var(--ok)}
-.tag.miss{color:var(--acc);border-color:var(--acc)}
-.sep{height:1px;background:var(--line);margin:6px 0}
-.head{font-weight:800;font-stretch:115%;margin-top:14px;color:var(--acc)}
-.note{color:var(--dim);font-size:14px}
-h2{font-size:22px;margin:18px 0 8px}
-#player{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + var(--tb,0px))}
+/* VOICE: calm, pro stage tool — readable from a mic stand
+   IDEA: a city-pop night set: deep ink, one sunset accent
+   PICTURE: the lyric line itself, big and lit
+   COLOUR/TYPE: ink #0a0b0f, sunset #ff5f6d→#ffb36b accent, Plus Jakarta Sans
+   LAYOUT: brand top, content column, bottom tab bar like a native app */
+:root{--bg:#0a0b0f;--panel:#14161c;--panel2:#1b1e26;--line:#262a33;--ink:#f5f3ef;--sub:#a3a7b2;--dim:#5d626e;--acc:#ff5f6d;--acc2:#ffb36b;--ok:#46d39a;--grad:linear-gradient(120deg,var(--acc),var(--acc2));--tb:0px}
+body.light{--bg:#f5f4f1;--panel:#fff;--panel2:#f0eee9;--line:#e2dfd8;--ink:#14161b;--sub:#5b606b;--dim:#9a9ea8}
 body.safari{--tb:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600;transition:transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.6}
+button.pri{background:var(--grad);border:0;color:#1a0d0f}
+button.ghost{background:transparent}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;width:100%}
+textarea{min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) max(4vw,16px) 10px}
+.topin{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand img{height:30px;width:auto;display:block}
+body.light .brand img{filter:invert(1)}
+.lyr{font-size:12px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:var(--grad);color:#1a0d0f}
+.wm{font-weight:800;letter-spacing:.14em;font-size:17px}
+.wm i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:12px;color:var(--sub);letter-spacing:.02em;margin-top:-2px}
+.icon{width:44px;padding:0;display:grid;place-items:center}
+.icon svg{width:20px;height:20px}
+main{max-width:900px;margin:0 auto;padding:20px max(4vw,16px) calc(110px + var(--tb) + env(safe-area-inset-bottom))}
+h2{font-size:28px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 16px;font-size:15px}
+.search{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px}
+.search svg{width:20px;height:20px;color:var(--dim);flex:none}
+.search input{border:0;background:transparent;padding:10px 4px}
+.search input:focus-visible{outline:0}
+.search:focus-within{border-color:var(--acc)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{color:var(--dim);font-size:13px}
+.list{margin-top:16px;display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px}
+.av{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:800;color:#1a0d0f;background:var(--grad);font-size:15px}
+.av.k{background:var(--panel2);color:var(--acc2);border:1px solid var(--line);font-size:16px}
+.av.k.no{color:var(--dim)}
+.item .t{flex:1}
+.item b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:16px;font-weight:700;line-height:1.3;overflow:hidden}
+.item small{color:var(--sub);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item button{min-height:40px;padding:0 12px;font-size:14px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--panel2);color:var(--dim);white-space:nowrap;letter-spacing:.02em}
+.tag.s{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.tag.miss{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.sep{height:1px;background:var(--line);margin:4px 8px}
+.head{font-weight:800;font-size:13px;letter-spacing:.12em;margin:18px 2px 2px;color:var(--acc2)}
+.stats{display:flex;gap:8px;margin:14px 0 0}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{font-size:24px;display:block;line-height:1}
+.stat span{font-size:12px;color:var(--sub)}
+.empty{text-align:center;padding:40px 16px;color:var(--sub)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;padding:8px 12px calc(8px + var(--tb) + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabs div{display:flex;gap:4px;width:min(520px,100%)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;font-size:12px;color:var(--dim);min-height:52px;padding:4px}
+.tabs svg{width:22px;height:22px}
+.tabs button.on{color:var(--ink)}
+.tabs button.on svg{color:var(--acc)}
+#player{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + var(--tb))}
 #player.open{display:flex}
-.ptop{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ptop{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .ptop .t{flex:1}
-.ptop b{font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ptop small{color:var(--dim)}
-.key{font-weight:800;font-size:22px;color:var(--acc);padding:0 6px}
-#lyr{flex:1;overflow-y:auto;padding:40vh 6vw;scroll-behavior:smooth}
-.ln{font-weight:700;line-height:1.25;margin:0 0 .55em;color:var(--dim);opacity:.45;transition:color .2s,opacity .2s,transform .2s;transform-origin:left center;cursor:pointer}
-.ln.sec{font-size:.6em;color:var(--acc);opacity:.8;text-transform:none}
-.ln.past{opacity:.25}
-.ln.cur{color:var(--ink);opacity:1;transform:scale(1.04)}
-.pbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-top:1px solid var(--line);flex:none;background:var(--bg)}
+.ptop b{font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptop small{color:var(--sub);font-size:13px}
+.key{font-weight:800;font-size:18px;min-width:52px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--grad);color:#1a0d0f;padding:0 10px}
+.key:empty{display:none}
+#prog{height:3px;background:var(--line);flex:none}#prog i{display:block;height:100%;width:0;background:var(--grad)}
+#lyr{flex:1;overflow-y:auto;padding:38vh 7vw;scroll-behavior:smooth;-webkit-mask:linear-gradient(transparent,#000 12%,#000 80%,transparent);mask:linear-gradient(transparent,#000 12%,#000 80%,transparent)}
+.ln{font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:0 0 .6em;color:var(--dim);opacity:.55;transition:color .25s,opacity .25s,transform .25s;transform-origin:left center;cursor:pointer}
+.ln.sec{font-size:.5em;letter-spacing:.12em;color:var(--acc2);opacity:.9}
+.ln.past{opacity:.28}
+.ln.cur{color:var(--ink);opacity:1;transform:scale(1.03)}
+.pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-top:1px solid var(--line);flex:none;background:var(--bg)}
 .prow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pbar input{width:76px;text-align:center}
 .pbar .grow{flex:1}
-#clock{font-variant-numeric:tabular-nums;color:var(--dim);min-width:52px;text-align:right}
-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(640px,94vw);padding:16px}
-dialog::backdrop{background:#000a}
-dialog h3{margin:0 0 10px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;display:none;max-width:90vw}
-@media(max-width:600px){header{flex-wrap:wrap}nav{width:100%}nav button{flex:1}.pbar{flex-direction:column;align-items:stretch;gap:8px}.prow{flex-wrap:nowrap}.prow>*{flex:1}.prow>#clock,.prow>label{flex:none}.pbar button{padding:0 8px}.pbar input{width:64px;flex:none}.pbar .grow{display:none}#lyr{padding:30vh 6vw}}
-@media(prefers-reduced-motion:reduce){#lyr{scroll-behavior:auto}.ln{transition:none}}
+.pbar input{width:70px;text-align:center;padding:10px 6px}
+#clock{font-variant-numeric:tabular-nums;color:var(--sub);min-width:48px;text-align:center;font-weight:600}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(640px,94vw);padding:18px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 12px;font-size:20px}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--tb) + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:50;display:none;max-width:90vw;font-weight:600;font-size:14px}
+@media(max-width:600px){h2{font-size:24px}.pbar{flex-direction:column;align-items:stretch}.prow{flex-wrap:nowrap}.prow>*{flex:1}.prow>#clock,.prow>label{flex:none}.pbar button{padding:0 8px}.pbar input{width:60px;flex:none}.pbar .grow{display:none}#lyr{padding:30vh 6vw}.item button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){#lyr{scroll-behavior:auto}.ln,button{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Lirik<span>.</span>Panggung</h1>
-  <nav>
-    <button data-tab="cari" class="on">Cari</button>
-    <button data-tab="setlist">Setlist</button>
-    <button data-tab="lib">Library</button>
-    <button id="themeBtn" aria-label="Ganti tema">◐</button>
-  </nav>
-</header>
+<div class="top"><div class="topin">
+  <div class="brand"><img src="logo.png" alt="Soundmate" width="95" height="30"><span class="lyr">Lyrics</span></div>
+  <button id="themeBtn" class="icon ghost" aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></div>
 
 <main>
   <section id="tab-cari">
-    <form id="sForm" class="row">
-      <input id="q" placeholder="Judul lagu (bisa + artis)" autocomplete="off">
+    <h2>Cari lirik</h2>
+    <p class="lead">Ketik judul lagu. Hasil hijau "Sync" ikut berjalan otomatis sesuai lagu.</p>
+    <form id="sForm" class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Judul lagu, bisa + nama artis" autocomplete="off" enterkeyhint="search">
       <button class="pri">Cari</button>
-      <button type="button" id="pasteBtn">Paste lirik</button>
     </form>
-    <p class="note" id="sNote"><span id="where"></span>Sumber: LRCLIB (gratis). Hijau "Sync" = lirik ada timing-nya. Tidak ketemu? Tap "Paste lirik".</p>
+    <div class="actions"><button type="button" id="pasteBtn">Paste lirik manual</button></div>
+    <p class="note" id="sNote"><span id="where"></span>Sumber: LRCLIB</p>
     <div class="list" id="results"></div>
   </section>
 
   <section id="tab-setlist" hidden>
-    <div class="row">
-      <button class="pri" id="impSetBtn">Import setlist</button>
-      <button id="autoBtn">Cari semua otomatis</button>
-    </div>
-    <p class="note" id="setNote">Format: JUDUL / VOKALIS / KEY. Baris "SESI 1" jadi judul, "———" jadi pemisah.</p>
+    <h2>Setlist</h2>
+    <p class="lead" id="setNote">Tempel songlist dengan format JUDUL / VOKALIS / KEY.</p>
+    <div class="actions"><button class="pri" id="impSetBtn">Import setlist</button><button id="autoBtn">Cari semua otomatis</button></div>
     <div class="list" id="setlist"></div>
   </section>
 
   <section id="tab-lib" hidden>
-    <div class="row">
-      <input id="libQ" placeholder="Filter library">
-      <button id="expBtn">Bagikan library</button>
-      <button id="impLibBtn">Terima library</button>
-    </div>
+    <h2>Library</h2>
+    <p class="lead">Lagu yang sudah disimpan di perangkat ini.</p>
+    <form class="search" onsubmit="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="libQ" type="search" placeholder="Filter library"></form>
+    <div class="actions"><button id="expBtn">Bagikan library</button><button id="impLibBtn">Terima library</button></div>
     <div class="list" id="lib"></div>
   </section>
 </main>
+
+<nav class="tabs"><div>
+  <button data-tab="cari" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Cari</button>
+  <button data-tab="setlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Setlist</button>
+  <button data-tab="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Library</button>
+</div></nav>
 
 <div id="player">
   <div class="ptop">
@@ -114,6 +153,7 @@ dialog h3{margin:0 0 10px}
     <div class="t"><b id="pTitle"></b><small id="pSub"></small></div>
     <span class="key" id="pKey"></span>
   </div>
+  <div id="prog"><i></i></div>
   <div id="lyr"></div>
   <div class="pbar">
     <div class="prow">
@@ -235,10 +275,10 @@ let lastResults=[],pickFor=null;
 $('#sForm').onsubmit=async e=>{e.preventDefault();doSearch($('#q').value.trim())};
 async function doSearch(q,forItem=null){
   if(!q)return;pickFor=forItem;
-  $('#results').innerHTML='<p class="note">Mencari…</p>';
+  $('#results').innerHTML='<div class="empty">Mencari…</div>';
   try{
     lastResults=(await lrclib(q)).sort((x,y)=>score(y,q)-score(x,q));
-    $('#results').innerHTML=lastResults.length?lastResults.slice(0,25).map((r,i)=>`<div class="item"><div class="t"><b>${esc(r.title)}</b><small>${esc(r.artist)}${r.dur?' · '+fmt(r.dur):''}</small></div><span class="tag ${r.synced?'s':''}">${r.synced?'Sync':'Teks'}</span><button data-play="${i}">Lihat</button><button class="pri" data-save="${i}">${forItem?'Pakai':'Simpan'}</button></div>`).join('')
+    $('#results').innerHTML=lastResults.length?lastResults.slice(0,25).map((r,i)=>`<div class="item"><div class="av">${esc((r.title||'?').trim()[0]||'?').toUpperCase()}</div><div class="t"><b>${esc(r.title)}</b><small>${esc(r.artist)}${r.dur?' · '+fmt(r.dur):''}</small></div><span class="tag ${r.synced?'s':''}">${r.synced?'Sync':'Teks'}</span><button data-play="${i}">Lihat</button><button class="pri" data-save="${i}">${forItem?'Pakai':'Simpan'}</button></div>`).join('')
       :'<p class="note">Tidak ketemu di LRCLIB. Coba tambah nama artis, atau tap "Paste lirik".</p>';
     $('#results').insertAdjacentHTML('beforeend','<p class="note">'+esc(lrclib.info||'')+'</p>');
   }catch(err){$('#results').innerHTML='<p class="note">Gagal: '+esc(err.message)+'</p>'}
@@ -272,9 +312,10 @@ function linkSet(){for(const it of setl)if(it.type==='song'&&!songs.find(s=>s.id
 function renderSet(){
   linkSet();
   const n=setl.filter(i=>i.type==='song'),ok=n.filter(i=>i.songId).length;
-  $('#setNote').textContent=n.length?`${ok} dari ${n.length} lagu siap. Tap lagu untuk tampil.`:'Format: JUDUL / VOKALIS / KEY. Baris "SESI 1" jadi judul, "———" jadi pemisah.';
+  $('#setNote').textContent=n.length?`${ok} dari ${n.length} lagu siap. Tap judul untuk tampil.`:'Tempel songlist dengan format JUDUL / VOKALIS / KEY. Baris "SESI 1" jadi judul, "———" jadi pemisah.';
+  if(!n.length){$('#setlist').innerHTML='<div class="empty">Belum ada setlist.<br>Tap "Import setlist" lalu tempel songlist dari WA.</div>';return}
   $('#setlist').innerHTML=setl.map((it,i)=>it.type==='sep'?'<div class="sep"></div>':it.type==='head'?`<div class="head">${esc(it.title)}</div>`:
-    `<div class="item"><div class="t" data-open="${i}" style="cursor:pointer"><b>${esc(it.title)}</b><small>${esc(it.singer)}${it.key?' · '+esc(it.key):''}</small></div>${it.songId?`<span class="tag ${songs.find(s=>s.id===it.songId)?.synced?'s':''}">${songs.find(s=>s.id===it.songId)?.synced?'Sync':'Teks'}</span>`:'<span class="tag miss">Belum ada</span>'}<button data-find="${i}">${it.songId?'Ganti':'Cari'}</button></div>`).join('');
+    `<div class="item"><div class="av k${it.key?'':' no'}">${esc(it.key)||'–'}</div><div class="t" data-open="${i}" style="cursor:pointer"><b>${esc(it.title)}</b><small>${esc(it.singer)}</small></div>${it.songId?`<span class="tag ${songs.find(s=>s.id===it.songId)?.synced?'s':''}">${songs.find(s=>s.id===it.songId)?.synced?'Sync':'Teks'}</span>`:'<span class="tag miss">Belum ada</span>'}<button data-find="${i}">${it.songId?'Ganti':'Cari'}</button></div>`).join('');
 }
 $('#setlist').onclick=e=>{
   const o=e.target.closest('[data-open]'),f=e.target.dataset.find;
@@ -298,7 +339,7 @@ $('#autoBtn').onclick=async()=>{
 function renderLib(){
   const f=norm($('#libQ').value);
   const L=songs.filter(s=>!f||norm(s.title+' '+s.artist).includes(f)).sort((a,b)=>a.title.localeCompare(b.title));
-  $('#lib').innerHTML=L.length?L.map(s=>`<div class="item"><div class="t" data-id="${esc(s.id)}" style="cursor:pointer"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.bpm?' · '+s.bpm+' BPM':''}</small></div><span class="tag ${s.synced?'s':''}">${s.synced?'Sync':'Teks'}</span><button data-del="${esc(s.id)}" aria-label="Hapus">🗑</button></div>`).join(''):'<p class="note">Library masih kosong. Simpan lagu dari tab Cari.</p>';
+  $('#lib').innerHTML=L.length?L.map(s=>`<div class="item"><div class="av">${esc((s.title||'?').trim()[0]||'?').toUpperCase()}</div><div class="t" data-id="${esc(s.id)}" style="cursor:pointer"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.bpm?' · '+s.bpm+' BPM':''}</small></div><span class="tag ${s.synced?'s':''}">${s.synced?'Sync':'Teks'}</span><button data-del="${esc(s.id)}" aria-label="Hapus">🗑</button></div>`).join(''):'<div class="empty">Library masih kosong.<br>Simpan lagu dari tab Cari.</div>';
 }
 $('#libQ').oninput=renderLib;
 $('#lib').onclick=e=>{
@@ -345,7 +386,7 @@ function render(){
 }
 const now=()=>playing?(performance.now()-t0)/1000:tOff;
 function update(force){
-  const t=now();$('#clock').textContent=fmt(t);
+  const t=now();$('#clock').textContent=fmt(t);const end=lines.length?lines[lines.length-1].t+4:1;$('#prog i').style.width=Math.min(100,t/end*100)+'%';
   let i=-1;for(let k=0;k<lines.length;k++){if(lines[k].t<=t+0.15)i=k;else break}
   if(i!==idx||force){
     const els=$('#lyr').children;
