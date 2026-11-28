@@ -57,6 +57,7 @@ h2{font-size:28px;line-height:1.1;margin:6px 0 4px;letter-spacing:-.02em}
 .list{margin-top:16px;display:grid;gap:8px}
 .item{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px}
 .av{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:800;color:#1a0d0f;background:var(--grad);font-size:15px}
+.av.yt{background:#e5322d;color:#fff;font-size:14px}
 .av.k{background:var(--panel2);color:var(--acc2);border:1px solid var(--line);font-size:16px}
 .av.k.no{color:var(--dim)}
 .item .t{flex:1}
@@ -120,7 +121,7 @@ dialog h3{margin:0 0 12px;font-size:20px}
       <input id="q" type="search" placeholder="Judul lagu, bisa + nama artis" autocomplete="off" enterkeyhint="search">
       <button class="pri">Cari</button>
     </form>
-    <div class="actions"><button type="button" id="pasteBtn">Paste lirik manual</button></div>
+    <div class="actions"><button type="button" id="pasteBtn">Paste lirik manual</button><button type="button" id="ytSetBtn">YouTube API key</button></div>
     <p class="note" id="sNote"><span id="where"></span>Sumber: LRCLIB</p>
     <div class="list" id="results"></div>
   </section>
@@ -261,6 +262,36 @@ function addSong(r){
   songs.push(s);persist();return s
 }
 
+/* ---------- YouTube (API resmi, cadangan) ---------- */
+const ytKey=()=>{try{return localStorage.getItem('lp_ytkey')||''}catch{return ''}};
+function lyricsFromDesc(d){
+  const junk=/(https?:\/\/|www\.|subscribe|follow|instagram|tiktok|twitter|facebook|spotify|apple music|youtube|stream|download|provided to|auto-generated|℗|©|copyright|all rights|lyrics? ?(by|video|:)|video|official|merch|booking|contact|email|management|label|records|#|@)/i;
+  const credit=/^(composer|lyricist|producer|arranger|written|mixed|mastered|music|song|vocal|guitar|bass|drum|keyboard|artist|album|title|judul|pencipta|cipt|lirik|arr|prod|mix|master|director|dop|editor|cast|camera)\b[^:]{0,25}:/i;
+  const L=String(d||'').split(/\r?\n/).map(x=>x.trim());
+  const ok=L.map(x=>x===''?0:(x.length<=90&&!junk.test(x)&&!credit.test(x)&&/[a-z]/i.test(x))?1:-1);
+  let best=[0,-1,0],s=0,n=0,bad=0;
+  for(let i=0;i<L.length;i++){
+    if(ok[i]===-1){bad++;if(bad>1){s=i+1;n=0;bad=0;continue}}else if(ok[i]===1){bad=0;n++;if(n>best[2])best=[s,i,n]}
+  }
+  if(best[2]<6)return null;
+  return L.slice(best[0],best[1]+1).filter((x,i,a)=>ok[best[0]+i]!==-1).join('\n').replace(/\n{3,}/g,'\n\n').trim()
+}
+async function youtube(q){
+  const key=ytKey();if(!key)throw new Error('API key YouTube belum diisi');
+  const base='https://www.googleapis.com/youtube/v3/';
+  const r=await fetch(base+'search?part=snippet&type=video&maxResults=10&q='+encodeURIComponent(q+' lirik lyrics')+'&key='+encodeURIComponent(key));
+  const j=await r.json();if(j.error)throw new Error('YouTube: '+(j.error.message||j.error.code));
+  const ids=(j.items||[]).map(x=>x.id&&x.id.videoId).filter(Boolean);if(!ids.length)return[];
+  const r2=await fetch(base+'videos?part=snippet&id='+ids.join(',')+'&key='+encodeURIComponent(key));
+  const j2=await r2.json();if(j2.error)throw new Error('YouTube: '+(j2.error.message||j2.error.code));
+  const tx=document.createElement('textarea');const dec=s=>{tx.innerHTML=s;return tx.value};
+  return (j2.items||[]).map(v=>{const raw=lyricsFromDesc(v.snippet.description);if(!raw)return null;
+    let title=dec(v.snippet.title).replace(/[\(\[][^\)\]]*(lirik|lyric|official|video|audio|mv)[^\)\]]*[\)\]]/gi,'').replace(/\b(lirik|lyrics?)\b/gi,'').replace(/\s*[|–-]\s*$/,'').replace(/\s+/g,' ').trim();
+    const artist=title.includes(' - ')?title.split(' - ')[0].trim():dec(v.snippet.channelTitle);
+    if(title.includes(' - '))title=title.split(' - ').slice(1).join(' - ').trim();
+    return{id:'yt:'+v.id,title,artist,synced:false,raw,yt:true,lines:raw.split('\n').filter(Boolean).length}}).filter(Boolean)
+}
+
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
@@ -273,16 +304,29 @@ document.body.classList.toggle('light',!!prefs.light);
 /* ---------- cari ---------- */
 let lastResults=[],pickFor=null;
 $('#sForm').onsubmit=async e=>{e.preventDefault();doSearch($('#q').value.trim())};
+function rowsHtml(list,forItem){return list.map((r,i)=>`<div class="item"><div class="av${r.yt?' yt':''}">${r.yt?'▶':esc((r.title||'?').trim()[0]||'?').toUpperCase()}</div><div class="t"><b>${esc(r.title)}</b><small>${esc(r.artist)}${r.dur?' · '+fmt(r.dur):''}${r.yt?' · '+r.lines+' baris':''}</small></div><span class="tag ${r.synced?'s':''}">${r.synced?'Sync':r.yt?'YouTube':'Teks'}</span><button data-play="${i}">Lihat</button><button class="pri" data-save="${i}">${forItem?'Pakai':'Simpan'}</button></div>`).join('')}
 async function doSearch(q,forItem=null){
-  if(!q)return;pickFor=forItem;
+  if(!q)return;pickFor=forItem;lastQ=q;
   $('#results').innerHTML='<div class="empty">Mencari…</div>';
-  try{
-    lastResults=(await lrclib(q)).sort((x,y)=>score(y,q)-score(x,q));
-    $('#results').innerHTML=lastResults.length?lastResults.slice(0,25).map((r,i)=>`<div class="item"><div class="av">${esc((r.title||'?').trim()[0]||'?').toUpperCase()}</div><div class="t"><b>${esc(r.title)}</b><small>${esc(r.artist)}${r.dur?' · '+fmt(r.dur):''}</small></div><span class="tag ${r.synced?'s':''}">${r.synced?'Sync':'Teks'}</span><button data-play="${i}">Lihat</button><button class="pri" data-save="${i}">${forItem?'Pakai':'Simpan'}</button></div>`).join('')
-      :'<p class="note">Tidak ketemu di LRCLIB. Coba tambah nama artis, atau tap "Paste lirik".</p>';
-    $('#results').insertAdjacentHTML('beforeend','<p class="note">'+esc(lrclib.info||'')+'</p>');
-  }catch(err){$('#results').innerHTML='<p class="note">Gagal: '+esc(err.message)+'</p>'}
+  let msg='';
+  try{lastResults=(await lrclib(q)).sort((x,y)=>score(y,q)-score(x,q)).slice(0,25);msg=lrclib.info||''}
+  catch(err){lastResults=[];msg='LRCLIB gagal: '+err.message}
+  if(!lastResults.length&&ytKey())return searchYT(q);
+  $('#results').innerHTML=(lastResults.length?rowsHtml(lastResults,forItem):'<div class="empty">Tidak ketemu di LRCLIB.</div>')+
+    `<div class="actions"><button type="button" id="ytBtn">▶ Cari di YouTube</button><button type="button" data-paste>Paste manual</button></div><p class="note">${esc(msg)}</p>`;
 }
+let lastQ='';
+async function searchYT(q){
+  if(!ytKey())return ytSetup();
+  $('#results').innerHTML='<div class="empty">Mencari di YouTube…</div>';
+  try{const y=await youtube(q);lastResults=lastResults.concat(y);
+    $('#results').innerHTML=(lastResults.length?rowsHtml(lastResults,pickFor):'<div class="empty">Tidak ada deskripsi video yang berisi lirik.</div>')+
+      `<div class="actions"><button type="button" data-paste>Paste manual</button></div><p class="note">YouTube: ${y.length} video berisi lirik. Lirik dari deskripsi tidak punya timing, scroll ikut BPM. Cek dulu sebelum dipakai.</p>`}
+  catch(err){$('#results').innerHTML='<div class="empty">Gagal: '+esc(err.message)+'</div><div class="actions"><button type="button" id="ytSet">Atur API key</button></div>'}
+}
+function ytSetup(){dialog('API key YouTube',`<p class="note">Dipakai untuk mencari lirik di deskripsi video YouTube kalau LRCLIB tidak ketemu. Key hanya disimpan di perangkat ini.</p><input id="ytK" placeholder="Tempel API key" value="${esc(ytKey())}" autocomplete="off">`,()=>{try{localStorage.setItem('lp_ytkey',$('#ytK').value.trim())}catch{}toast(ytKey()?'API key tersimpan':'API key dihapus');if(lastQ&&ytKey())searchYT(lastQ)})}
+$('#ytSetBtn').onclick=()=>ytSetup();
+document.addEventListener('click',e=>{if(e.target.id==='ytBtn')searchYT(lastQ);if(e.target.id==='ytSet')ytSetup();if(e.target.matches('[data-paste]'))$('#pasteBtn').click()});
 $('#results').onclick=e=>{
   const p=e.target.dataset.play,s=e.target.dataset.save;
   if(p!=null){const r=lastResults[p];openPlayer({title:r.title,artist:r.artist,raw:r.raw,synced:r.synced,bpl:2,temp:true})}
@@ -325,14 +369,16 @@ $('#setlist').onclick=e=>{
 $('#impSetBtn').onclick=()=>dialog('Import setlist','<textarea id="sTxt" placeholder="Tempel songlist di sini"></textarea>',()=>{setl=parseSetlist($('#sTxt').value);persist();renderSet()});
 $('#autoBtn').onclick=async()=>{
   const todo=setl.filter(i=>i.type==='song'&&!i.songId);if(!todo.length)return toast('Semua lagu sudah ada');
-  const b=$('#autoBtn');b.disabled=true;let got=0;
+  const b=$('#autoBtn');b.disabled=true;let got=0,ytGot=0;
   for(const [k,it] of todo.entries()){
     b.textContent=`Mencari ${k+1}/${todo.length}…`;
     try{const r=(await lrclib(it.title)).map(x=>({x,s:score(x,it.title)})).sort((a,c)=>c.s-a.s)[0];
-      if(r&&r.s>=3){it.songId=addSong(r.x).id;got++;persist();renderSet()}}catch(err){toast(err.message);await sleep(3000)}
+      if(r&&r.s>=3){it.songId=addSong(r.x).id;got++;persist();renderSet();continue}}catch(err){toast(err.message);await sleep(3000)}
+    if(ytKey()){try{const y=(await youtube(it.title)).filter(v=>norm(v.title).includes(norm(it.title))||norm(it.title).includes(norm(v.title))).sort((a,c)=>c.lines-a.lines)[0];
+      if(y){it.songId=addSong(y).id;ytGot++;got++;persist();renderSet()}}catch(err){toast(err.message)}}
   }
   b.disabled=false;b.textContent='Cari semua otomatis';renderSet();
-  toast(`${got} lagu ketemu. Cek versinya, yang kosong tap "Cari" atau paste.`);
+  toast(`${got} lagu ketemu${ytGot?` (${ytGot} dari YouTube, cek dulu)`:''}. Yang kosong tap "Cari" atau paste.`);
 };
 
 /* ---------- library ---------- */
