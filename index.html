@@ -41,7 +41,8 @@ main{padding:16px max(4vw,12px) 80px;max-width:900px;margin:0 auto}
 .head{font-weight:800;font-stretch:115%;margin-top:14px;color:var(--acc)}
 .note{color:var(--dim);font-size:14px}
 h2{font-size:22px;margin:18px 0 8px}
-#player{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#player{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + var(--tb,0px))}
+body.safari{--tb:64px}
 #player.open{display:flex}
 .ptop{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .ptop .t{flex:1}
@@ -53,7 +54,8 @@ h2{font-size:22px;margin:18px 0 8px}
 .ln.sec{font-size:.6em;color:var(--acc);opacity:.8;text-transform:none}
 .ln.past{opacity:.25}
 .ln.cur{color:var(--ink);opacity:1;transform:scale(1.04)}
-.pbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.pbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-top:1px solid var(--line);flex:none;background:var(--bg)}
+.prow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pbar input{width:76px;text-align:center}
 .pbar .grow{flex:1}
 #clock{font-variant-numeric:tabular-nums;color:var(--dim);min-width:52px;text-align:right}
@@ -61,7 +63,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 dialog::backdrop{background:#000a}
 dialog h3{margin:0 0 10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;display:none;max-width:90vw}
-@media(max-width:600px){header{flex-wrap:wrap}nav{width:100%}nav button{flex:1}.pbar button{padding:0 10px}}
+@media(max-width:600px){header{flex-wrap:wrap}nav{width:100%}nav button{flex:1}.pbar{flex-direction:column;align-items:stretch;gap:8px}.prow{flex-wrap:nowrap}.prow>*{flex:1}.prow>#clock,.prow>label{flex:none}.pbar button{padding:0 8px}.pbar input{width:64px;flex:none}.pbar .grow{display:none}#lyr{padding:30vh 6vw}}
 @media(prefers-reduced-motion:reduce){#lyr{scroll-behavior:auto}.ln{transition:none}}
 </style>
 </head>
@@ -114,16 +116,20 @@ dialog h3{margin:0 0 10px}
   </div>
   <div id="lyr"></div>
   <div class="pbar">
-    <button id="pPrev" aria-label="Lagu sebelumnya">⏮</button>
-    <button class="pri" id="pPlay">▶ Mulai</button>
-    <button id="pNext" aria-label="Lagu berikutnya">⏭</button>
-    <span id="clock">0:00</span>
+    <div class="prow">
+      <button id="pPrev" aria-label="Lagu sebelumnya">⏮</button>
+      <button class="pri" id="pPlay">▶ Mulai</button>
+      <button id="pNext" aria-label="Lagu berikutnya">⏭</button>
+      <span id="clock">0:00</span>
+    </div>
     <span class="grow"></span>
-    <label class="note">BPM</label><input id="pBpm" type="number" min="40" max="240" inputmode="numeric">
-    <button id="pTap">Tap</button>
-    <button id="pDet">Detect</button>
-    <button id="pFont" aria-label="Ukuran huruf">A±</button>
-    <button id="pEdit">Edit</button>
+    <div class="prow">
+      <label class="note" for="pBpm">BPM</label><input id="pBpm" type="number" min="40" max="240" inputmode="numeric">
+      <button id="pTap">Tap</button>
+      <button id="pDet">Detect</button>
+      <button id="pFont" aria-label="Ukuran huruf">A±</button>
+      <button id="pEdit">Edit</button>
+    </div>
   </div>
 </div>
 
@@ -139,7 +145,8 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let songs=load('lp_songs',[]), setl=load('lp_set',[]), prefs=load('lp_prefs',{font:44,light:false});
+let songs=load('lp_songs',[]), setl=load('lp_set',[]), prefs=load('lp_prefs',{font:innerWidth<600?32:44,light:false});
+if(/iP(hone|od|ad)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)document.body.classList.add('safari');
 const persist=()=>{save('lp_songs',songs);save('lp_set',setl);save('lp_prefs',prefs)};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 
